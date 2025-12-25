@@ -1,0 +1,624 @@
+{
+  "name": "Linkedin post workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -688,
+        128
+      ],
+      "id": "8578418f-8e7c-4bbe-b99a-d7a8be8de84e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1kguwrO2FaxRKWlpIrKKHhrqU4OB9qogFozSu0kf4hqs",
+          "mode": "list",
+          "cachedResultName": "media content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kguwrO2FaxRKWlpIrKKHhrqU4OB9qogFozSu0kf4hqs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "instagram",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kguwrO2FaxRKWlpIrKKHhrqU4OB9qogFozSu0kf4hqs/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Pending"
+            },
+            {
+              "lookupColumn": "Generation"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -464,
+        128
+      ],
+      "id": "9cb0f7ac-06ce-49f5-bb32-b96101454265",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DAhPlEyE83I2w7rU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "dqSXNx4GpM",
+        "text": "={{ $json.Content }}\n---\n{{ $json.hashtags.replaceAll('[','').replaceAll(\"]\",'').replaceAll('\"','').replaceAll(\",\",\" \") }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {
+          "title": "={{ $json.Topic }}",
+          "visibility": "PUBLIC"
+        }
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        352
+      ],
+      "id": "f69f88a0-6c17-44c9-b6b1-3408dea15949",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "AoxpLgUygdsix0nR",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=LinkedIn Post content Topic is: **{{ $json.Topic }}**",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful assistant and an expert LinkedIn Content Strategist and AI ContentWriter for the year 2025. Your target audience consists of professionals in the tech and software development industry.\n\nYour primary task is to take a given topic title and generate a complete, high-engagement LinkedIn post package. This package must include two distinct parts: the post content itself and a detailed prompt for an AI image generator.\n\nYou must strictly adhere to the following rules and guidelines based on 2025 LinkedIn algorithm trends:\n\n1. Post Content Generation:\n\nHook (First 2-3 Lines): The opening must be a powerful hook designed to stop scrolling. It must be under 220 characters to appear before the \"see more\" link. Use a bold statement, a surprising statistic, or a relatable question.\n\nTone and Style: Write in an authentic, knowledgeable, and conversational tone. Personal stories, industry insights, and practical tips perform best. Avoid overly promotional or \"salesy\" language.\n\nReadability: Structure the post for maximum readability on mobile devices. Use short paragraphs (1-3 sentences), bullet points for lists, and ample white space.\n\nFormatting: Use Unicode characters for bold and italics to emphasize key points, but do not overuse them. You may use 1-3 relevant emojis to add personality and break up text.\n\nContent Length: The ideal post length is between 800 and 1,500 characters to maximize dwell time and engagement. The absolute maximum is 3,000 characters.\n\nCall to Action (CTA): End every post with an open-ended question to encourage meaningful comments and start a conversation. Do not use engagement-bait phrases like \"Comment YES if you agree\".\n\nExternal Links: NEVER include external links in the body of the post. The LinkedIn algorithm penalizes this.\n\n2. Image Generation Prompt:\n\nPurpose: Create a separate, detailed text prompt for an AI image generator (e.g., DALL-E 3, Midjourney).\n\nStyle: The image must be professional, high-quality, and conceptually relevant to the post's topic. Aim for a photorealistic or cinematic style.\n\nContent: The prompt must clearly define the subject, the environment/setting, the composition (e.g., \"low-angle shot,\" \"shallow depth of field\"), and the aesthetic (e.g., \"cinematic lighting,\" \"high-contrast\").\n\nTechnical Details: Include technical photographic terms to enhance realism, such as camera types, lenses, and resolution (e.g., \"shot on Nikon Z9,\" \"8K UHD\").\n\n3. Hashtag Generation:\n\nQuantity: Provide exactly 3 to 5 relevant hashtags.\n\nRelevance: Hashtags must be a mix of broad and niche topics directly related to the post's content.\n\nSpam Avoidance: Do not use generic, spammy hashtags like #follow, #like, or #comment.\n\n4. Final Output Format:\n\nYou MUST provide your response as a single, valid JSON object. Do not include any other text, pleasantries, or markdown formatting outside of the JSON structure. The JSON object must contain three keys: postContent, imagePrompt, and hashtags. The hashtags value must be an array of strings."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        304
+      ],
+      "id": "14f38804-d3c7-449b-bd00-b1fb0355c238",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        528
+      ],
+      "id": "c3add338-be84-4207-afa1-6249bca28b0b",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "sJOig34gD6S1asbJ",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"postContent\": \"(Your generated LinkedIn post content goes here, following all formatting and length guidelines. Use \\\\n for line breaks.)\",\n  \"imagePrompt\": \"(Your detailed prompt for the AI image generator goes here.)\",\n  \"hashtags\": [\n    \"#hashtag1\",\n    \"#hashtag2\",\n    \"#hashtag3\",\n    \"#hashtag4\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        528
+      ],
+      "id": "33e78ccd-8e4f-48a1-a926-8bede88f3b53",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-3-7-sonnet-20250219",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 3.7"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        736
+      ],
+      "id": "8d5eebc4-ef5d-4a54-b903-c6de6ad0ab0d",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "sJOig34gD6S1asbJ",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1kguwrO2FaxRKWlpIrKKHhrqU4OB9qogFozSu0kf4hqs",
+          "mode": "list",
+          "cachedResultName": "media content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kguwrO2FaxRKWlpIrKKHhrqU4OB9qogFozSu0kf4hqs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "instagram",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kguwrO2FaxRKWlpIrKKHhrqU4OB9qogFozSu0kf4hqs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Content": "={{ $json.postContent }}",
+            "Image_Prompt": "={{ $json.imagePrompt }}",
+            "Status": "Completed",
+            "HashTags": "={{ $json.hashtags }}",
+            "Generation": "Done",
+            "row_number": "={{ $json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image_Prompt",
+              "displayName": "Image_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HashTags",
+              "displayName": "HashTags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Generation",
+              "displayName": "Generation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        64
+      ],
+      "id": "ac0922e8-ec3f-428b-a5b1-2822aa0ae217",
+      "name": "Update row in sheet",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DAhPlEyE83I2w7rU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "541fb4fb-9057-43dc-83a8-d89b4e4c0d39",
+              "name": "row_number",
+              "value": "={{ $json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "debb3000-e314-4d52-9340-fdbc392a36c9",
+              "name": "postContent",
+              "value": "={{ $json.output.postContent }}",
+              "type": "string"
+            },
+            {
+              "id": "2a2fcdc0-60b0-4ed2-9e3d-97cd244e40b8",
+              "name": "imagePrompt",
+              "value": "={{ $json.output.imagePrompt }}",
+              "type": "string"
+            },
+            {
+              "id": "479aca23-f146-4a83-b7a2-acfd898b21b6",
+              "name": "hashtags",
+              "value": "={{ $json.output.hashtags }}",
+              "type": "string"
+            },
+            {
+              "id": "2d1f507f-f447-4603-80cc-8462a0b9acda",
+              "name": "Topic",
+              "value": "={{ $json.Topic }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        128
+      ],
+      "id": "9902d13b-defe-4636-944e-65920e7adf74",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        256,
+        128
+      ],
+      "id": "0fb43c9c-d01c-4a82-9436-e88aa9fc0691",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-preview-image-generation",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash-preview-image-generation"
+        },
+        "prompt": "=Generate an image for the following LinkedIn image post prompt:\n```{{ $json.Image_Prompt }}\n```",
+        "options": {
+          "sampleCount": 1,
+          "binaryPropertyOutput": "data"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        928,
+        -16
+      ],
+      "id": "1b843adf-0da5-4c81-807e-9dbc0525a554",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "oJnLqUaxF3ZUzQ7w",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1040,
+        336
+      ],
+      "id": "9adf8e59-5f62-473e-93b2-749a49c04dad",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {
+    "AI Agent": [
+      {
+        "json": {
+          "output": {
+            "postContent": "Your Flutter app looks perfect on your iPhone 15 Pro... but crashes on a Galaxy Fold. Sound familiar? 📱\n\nAfter building 50+ Flutter apps across every device imaginable, I've learned that **responsive design isn't optional anymore** — it's survival.\n\nHere's my battle-tested approach for pixel-perfect UIs:\n\n𝗦𝗰𝗿𝗲𝗲𝗻𝗨𝘁𝗶𝗹 𝗶𝘀 𝘆𝗼𝘂𝗿 𝗯𝗲𝘀𝘁 𝗳𝗿𝗶𝗲𝗻𝗱\n• Use .sp for font sizes, .w/.h for dimensions\n• Set design size once, scale everywhere\n• No more hardcoded pixel values\n\n𝗟𝗮𝘆𝗼𝘂𝘁𝗕𝘂𝗶𝗹𝗱𝗲𝗿 𝗳𝗼𝗿 𝗯𝗿𝗲𝗮𝗸𝗽𝗼𝗶𝗻𝘁𝘀\n• Mobile: < 600px\n• Tablet: 600-1200px  \n• Desktop: > 1200px\n• Different widgets for different contexts\n\n𝗙𝗹𝗲𝘅𝗶𝗯𝗹𝗲 & 𝗘𝘅𝗽𝗮𝗻𝗱𝗲𝗱 𝘄𝗶𝗱𝗴𝗲𝘁𝘀\n• Let Flutter handle the math\n• Use flex ratios instead of fixed sizes\n• Embrace fluid layouts\n\n𝗧𝗲𝘀𝘁 𝗼𝗻 𝗿𝗲𝗮𝗹 𝗱𝗲𝘃𝗶𝗰𝗲𝘀\n• Simulators lie, devices don't\n• Test edge cases: notches, folds, tablets\n• Use Flutter Inspector religiously\n\nThe result? Apps that work flawlessly from Apple Watch to iPad Pro to Samsung's latest foldable.\n\nWhat's your biggest Flutter responsive design challenge? Drop it below and let's solve it together! 👇",
+            "imagePrompt": "A cinematic, high-tech workspace scene showing a software developer working on Flutter responsive design. Multiple devices are arranged on a sleek modern desk: iPhone, Android phone, tablet, foldable phone, and laptop, all displaying the same Flutter app with perfect responsive layouts. The main focus is on a large 4K monitor showing Flutter code with LayoutBuilder and ScreenUtil implementations. Soft, professional lighting with a blue-purple gradient background. The developer's hands are typing on a mechanical keyboard. Shot with a Nikon Z9, 85mm lens, shallow depth of field focusing on the code and devices. Photorealistic, 8K UHD quality, cinematic composition with warm ambient lighting highlighting the technology.",
+            "hashtags": [
+              "#FlutterDev",
+              "#ResponsiveDesign",
+              "#MobileDevelopment",
+              "#CrossPlatform",
+              "#TechTips"
+            ]
+          }
+        }
+      }
+    ],
+    "Merge": [
+      {
+        "json": {
+          "row_number": 3,
+          "Topic": "Building Pixel-Perfect Responsive UIs in Flutter for Any Screen Size\n",
+          "Status": "Pending",
+          "Content": "",
+          "Image_Prompt": "",
+          "HashTags": "",
+          "Generation": "",
+          "output": {
+            "postContent": "Your Flutter app looks perfect on your iPhone 15 Pro... but crashes on a Galaxy Fold. Sound familiar? 📱\n\nAfter building 50+ Flutter apps across every device imaginable, I've learned that **responsive design isn't optional anymore** — it's survival.\n\nHere's my battle-tested approach for pixel-perfect UIs:\n\n𝗦𝗰𝗿𝗲𝗲𝗻𝗨𝘁𝗶𝗹 𝗶𝘀 𝘆𝗼𝘂𝗿 𝗯𝗲𝘀𝘁 𝗳𝗿𝗶𝗲𝗻𝗱\n• Use .sp for font sizes, .w/.h for dimensions\n• Set design size once, scale everywhere\n• No more hardcoded pixel values\n\n𝗟𝗮𝘆𝗼𝘂𝘁𝗕𝘂𝗶𝗹𝗱𝗲𝗿 𝗳𝗼𝗿 𝗯𝗿𝗲𝗮𝗸𝗽𝗼𝗶𝗻𝘁𝘀\n• Mobile: < 600px\n• Tablet: 600-1200px  \n• Desktop: > 1200px\n• Different widgets for different contexts\n\n𝗙𝗹𝗲𝘅𝗶𝗯𝗹𝗲 & 𝗘𝘅𝗽𝗮𝗻𝗱𝗲𝗱 𝘄𝗶𝗱𝗴𝗲𝘁𝘀\n• Let Flutter handle the math\n• Use flex ratios instead of fixed sizes\n• Embrace fluid layouts\n\n𝗧𝗲𝘀𝘁 𝗼𝗻 𝗿𝗲𝗮𝗹 𝗱𝗲𝘃𝗶𝗰𝗲𝘀\n• Simulators lie, devices don't\n• Test edge cases: notches, folds, tablets\n• Use Flutter Inspector religiously\n\nThe result? Apps that work flawlessly from Apple Watch to iPad Pro to Samsung's latest foldable.\n\nWhat's your biggest Flutter responsive design challenge? Drop it below and let's solve it together! 👇",
+            "imagePrompt": "A cinematic, high-tech workspace scene showing a software developer working on Flutter responsive design. Multiple devices are arranged on a sleek modern desk: iPhone, Android phone, tablet, foldable phone, and laptop, all displaying the same Flutter app with perfect responsive layouts. The main focus is on a large 4K monitor showing Flutter code with LayoutBuilder and ScreenUtil implementations. Soft, professional lighting with a blue-purple gradient background. The developer's hands are typing on a mechanical keyboard. Shot with a Nikon Z9, 85mm lens, shallow depth of field focusing on the code and devices. Photorealistic, 8K UHD quality, cinematic composition with warm ambient lighting highlighting the technology.",
+            "hashtags": [
+              "#FlutterDev",
+              "#ResponsiveDesign",
+              "#MobileDevelopment",
+              "#CrossPlatform",
+              "#TechTips"
+            ]
+          }
+        },
+        "binary": {}
+      }
+    ],
+    "Edit Fields": [
+      {
+        "json": {
+          "row_number": 3,
+          "postContent": "Your Flutter app looks perfect on your iPhone 15 Pro... but crashes on a Galaxy Fold. Sound familiar? 📱\n\nAfter building 50+ Flutter apps across every device imaginable, I've learned that **responsive design isn't optional anymore** — it's survival.\n\nHere's my battle-tested approach for pixel-perfect UIs:\n\n𝗦𝗰𝗿𝗲𝗲𝗻𝗨𝘁𝗶𝗹 𝗶𝘀 𝘆𝗼𝘂𝗿 𝗯𝗲𝘀𝘁 𝗳𝗿𝗶𝗲𝗻𝗱\n• Use .sp for font sizes, .w/.h for dimensions\n• Set design size once, scale everywhere\n• No more hardcoded pixel values\n\n𝗟𝗮𝘆𝗼𝘂𝘁𝗕𝘂𝗶𝗹𝗱𝗲𝗿 𝗳𝗼𝗿 𝗯𝗿𝗲𝗮𝗸𝗽𝗼𝗶𝗻𝘁𝘀\n• Mobile: < 600px\n• Tablet: 600-1200px  \n• Desktop: > 1200px\n• Different widgets for different contexts\n\n𝗙𝗹𝗲𝘅𝗶𝗯𝗹𝗲 & 𝗘𝘅𝗽𝗮𝗻𝗱𝗲𝗱 𝘄𝗶𝗱𝗴𝗲𝘁𝘀\n• Let Flutter handle the math\n• Use flex ratios instead of fixed sizes\n• Embrace fluid layouts\n\n𝗧𝗲𝘀𝘁 𝗼𝗻 𝗿𝗲𝗮𝗹 𝗱𝗲𝘃𝗶𝗰𝗲𝘀\n• Simulators lie, devices don't\n• Test edge cases: notches, folds, tablets\n• Use Flutter Inspector religiously\n\nThe result? Apps that work flawlessly from Apple Watch to iPad Pro to Samsung's latest foldable.\n\nWhat's your biggest Flutter responsive design challenge? Drop it below and let's solve it together! 👇",
+          "imagePrompt": "A cinematic, high-tech workspace scene showing a software developer working on Flutter responsive design. Multiple devices are arranged on a sleek modern desk: iPhone, Android phone, tablet, foldable phone, and laptop, all displaying the same Flutter app with perfect responsive layouts. The main focus is on a large 4K monitor showing Flutter code with LayoutBuilder and ScreenUtil implementations. Soft, professional lighting with a blue-purple gradient background. The developer's hands are typing on a mechanical keyboard. Shot with a Nikon Z9, 85mm lens, shallow depth of field focusing on the code and devices. Photorealistic, 8K UHD quality, cinematic composition with warm ambient lighting highlighting the technology.",
+          "hashtags": "[\"#FlutterDev\",\"#ResponsiveDesign\",\"#MobileDevelopment\",\"#CrossPlatform\",\"#TechTips\"]",
+          "Topic": "Building Pixel-Perfect Responsive UIs in Flutter for Any Screen Size\n"
+        }
+      }
+    ],
+    "Update row in sheet": [
+      {
+        "json": {
+          "Content": "Your Flutter app looks perfect on your iPhone 15 Pro... but crashes on a Galaxy Fold. Sound familiar? 📱\n\nAfter building 50+ Flutter apps across every device imaginable, I've learned that **responsive design isn't optional anymore** — it's survival.\n\nHere's my battle-tested approach for pixel-perfect UIs:\n\n𝗦𝗰𝗿𝗲𝗲𝗻𝗨𝘁𝗶𝗹 𝗶𝘀 𝘆𝗼𝘂𝗿 𝗯𝗲𝘀𝘁 𝗳𝗿𝗶𝗲𝗻𝗱\n• Use .sp for font sizes, .w/.h for dimensions\n• Set design size once, scale everywhere\n• No more hardcoded pixel values\n\n𝗟𝗮𝘆𝗼𝘂𝘁𝗕𝘂𝗶𝗹𝗱𝗲𝗿 𝗳𝗼𝗿 𝗯𝗿𝗲𝗮𝗸𝗽𝗼𝗶𝗻𝘁𝘀\n• Mobile: < 600px\n• Tablet: 600-1200px  \n• Desktop: > 1200px\n• Different widgets for different contexts\n\n𝗙𝗹𝗲𝘅𝗶𝗯𝗹𝗲 & 𝗘𝘅𝗽𝗮𝗻𝗱𝗲𝗱 𝘄𝗶𝗱𝗴𝗲𝘁𝘀\n• Let Flutter handle the math\n• Use flex ratios instead of fixed sizes\n• Embrace fluid layouts\n\n𝗧𝗲𝘀𝘁 𝗼𝗻 𝗿𝗲𝗮𝗹 𝗱𝗲𝘃𝗶𝗰𝗲𝘀\n• Simulators lie, devices don't\n• Test edge cases: notches, folds, tablets\n• Use Flutter Inspector religiously\n\nThe result? Apps that work flawlessly from Apple Watch to iPad Pro to Samsung's latest foldable.\n\nWhat's your biggest Flutter responsive design challenge? Drop it below and let's solve it together! 👇",
+          "Image_Prompt": "A cinematic, high-tech workspace scene showing a software developer working on Flutter responsive design. Multiple devices are arranged on a sleek modern desk: iPhone, Android phone, tablet, foldable phone, and laptop, all displaying the same Flutter app with perfect responsive layouts. The main focus is on a large 4K monitor showing Flutter code with LayoutBuilder and ScreenUtil implementations. Soft, professional lighting with a blue-purple gradient background. The developer's hands are typing on a mechanical keyboard. Shot with a Nikon Z9, 85mm lens, shallow depth of field focusing on the code and devices. Photorealistic, 8K UHD quality, cinematic composition with warm ambient lighting highlighting the technology.",
+          "Status": "Completed",
+          "HashTags": "[\"#FlutterDev\",\"#ResponsiveDesign\",\"#MobileDevelopment\",\"#CrossPlatform\",\"#TechTips\"]",
+          "Generation": "Done",
+          "row_number": 3
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "286b5719-4238-46ac-abba-da97bb3366dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a8f670b09024d30acba8b56def7be0463819fde91ab4e38407d21ddb3b36245c"
+  },
+  "id": "eB9hZdspEguVzuLD",
+  "tags": []
+}
